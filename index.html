@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ракурс — онлайн-школа фотографии</title>
+<script>
+  (function () {
+    var saved = localStorage.getItem('rakurs-theme');
+    var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  })();
+  function toggleTheme() {
+    var root = document.documentElement;
+    var isDark = root.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+      root.removeAttribute('data-theme');
+      localStorage.setItem('rakurs-theme', 'light');
+    } else {
+      root.setAttribute('data-theme', 'dark');
+      localStorage.setItem('rakurs-theme', 'dark');
+    }
+  }
+</script>
+<style>
+  :root {
+    --bg: #fdfaf6;
+    --ink: #2b241f;
+    --muted: #6f6459;
+    --accent: #e2572e;
+    --accent-dark: #c1401d;
+    --card: #ffffff;
+    --line: #ece3d8;
+    --header-bg: rgba(253, 250, 246, 0.9);
+    --chip-bg: #fbeadb;
+    --thead-bg: #f6efe6;
+  }
+  html[data-theme="dark"] {
+    --bg: #1b1714;
+    --ink: #f4ece3;
+    --muted: #b7a99a;
+    --accent: #ff7a4d;
+    --accent-dark: #e05a34;
+    --card: #241f1a;
+    --line: #3a332c;
+    --header-bg: rgba(27, 23, 20, 0.85);
+    --chip-bg: rgba(226, 87, 46, 0.18);
+    --thead-bg: #2a241e;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.5;
+    transition: background 0.2s, color 0.2s;
+  }
+  a { color: inherit; }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--header-bg);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  header .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+  }
+  .logo {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .logo span { color: var(--accent); }
+  .header-right { display: flex; align-items: center; gap: 20px; }
+  nav { display: flex; align-items: center; gap: 28px; }
+  nav a {
+    text-decoration: none;
+    font-size: 15px;
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--ink); }
+  .theme-toggle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    color: var(--ink);
+  }
+  .theme-toggle svg { width: 18px; height: 18px; }
+  html:not([data-theme="dark"]) .theme-toggle .icon-moon { display: none; }
+  html[data-theme="dark"] .theme-toggle .icon-sun { display: none; }
+
+  /* Hero */
+  .hero {
+    padding: 96px 0 88px;
+    text-align: center;
+  }
+  .hero .eyebrow {
+    display: inline-block;
+    font-size: 14px;
+    color: var(--accent-dark);
+    background: var(--chip-bg);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 22px;
+  }
+  .hero h1 {
+    font-size: 44px;
+    line-height: 1.2;
+    max-width: 780px;
+    margin: 0 auto 20px;
+  }
+  .hero p {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 620px;
+    margin: 0 auto 36px;
+  }
+  .btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 16px 34px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+  .btn.small { padding: 10px 20px; font-size: 14px; border-radius: 8px; }
+
+  section { padding: 72px 0; }
+  .section-title {
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 12px;
+  }
+  .section-sub {
+    text-align: center;
+    color: var(--muted);
+    max-width: 600px;
+    margin: 0 auto 48px;
+  }
+
+  /* Courses */
+  .courses { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .course-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    margin-bottom: 56px;
+  }
+  .course-card {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px;
+  }
+  .course-card h3 { margin: 0 0 8px; font-size: 20px; }
+  .course-meta {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 13px;
+    color: var(--accent-dark);
+    background: var(--chip-bg);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .course-card p { color: var(--muted); font-size: 15px; margin: 0; }
+
+  /* Pricing table */
+  .pricing-title { text-align: center; font-size: 24px; margin-bottom: 8px; }
+  .pricing-note { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+  .table-scroll { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border-radius: 14px;
+    overflow: hidden;
+    min-width: 640px;
+  }
+  thead th {
+    background: var(--thead-bg);
+    color: var(--ink);
+    font-size: 15px;
+    text-align: left;
+    padding: 16px 20px;
+  }
+  thead th:not(:first-child) { text-align: center; }
+  tbody td {
+    padding: 16px 20px;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+  }
+  tbody td:not(:first-child) { text-align: center; font-weight: 600; }
+  tbody td:first-child { font-weight: 600; }
+
+  .tariff-note {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .tariff-note div {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .tariff-note div b { display: block; margin-bottom: 6px; }
+  .tariff-note div span { color: var(--muted); font-size: 14px; }
+
+  /* Contacts */
+  .contacts { text-align: center; }
+  .contact-list {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .contact-item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px 30px;
+    min-width: 200px;
+  }
+  .contact-item .label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .contact-item .value { font-size: 17px; font-weight: 600; }
+  .contact-item a { text-decoration: none; color: var(--ink); }
+
+  footer {
+    text-align: center;
+    padding: 32px 0;
+    color: var(--muted);
+    font-size: 13px;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 640px) {
+    nav { display: none; }
+    .hero h1 { font-size: 32px; }
+    .hero p { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo">Ракурс<span>.</span></div>
+    <div class="header-right">
+      <nav>
+        <a href="#courses">Курсы и цены</a>
+        <a href="gallery.html">Примеры фото</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+      <button class="theme-toggle" onclick="toggleTheme()" aria-label="Переключить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Онлайн-школа фотографии</span>
+    <h1>Снимай хорошо тем, что уже есть под рукой</h1>
+    <p>Сначала на телефон, потом на камеру. Без снобизма, формул и трёх лет теории — сразу на практике, с разбором ваших же кадров.</p>
+    <a href="#courses" class="btn">Выбрать курс</a>
+  </div>
+</section>
+
+<section class="courses" id="courses">
+  <div class="wrap">
+    <h2 class="section-title">Курсы</h2>
+    <p class="section-sub">Четыре программы — от первых кадров на телефон до контента для соцсетей.</p>
+
+    <div class="course-list">
+      <div class="course-card">
+        <h3>Телефон как камера</h3>
+        <div class="course-meta">
+          <span class="tag">4 недели</span>
+          <span class="tag">с нуля</span>
+        </div>
+        <p>Свет, композиция, ракурс и обработка прямо в телефоне.</p>
+      </div>
+      <div class="course-card">
+        <h3>Первая камера</h3>
+        <div class="course-meta">
+          <span class="tag">6 недель</span>
+          <span class="tag">базовый</span>
+        </div>
+        <p>Выдержка, диафрагма, ISO — и как перестать снимать в авто-режиме.</p>
+      </div>
+      <div class="course-card">
+        <h3>Обработка без перегруза</h3>
+        <div class="course-meta">
+          <span class="tag">3 недели</span>
+          <span class="tag">любой уровень</span>
+        </div>
+        <p>Лёгкая обработка в Lightroom Mobile и на компьютере.</p>
+      </div>
+      <div class="course-card">
+        <h3>Контент для соцсетей</h3>
+        <div class="course-meta">
+          <span class="tag">4 недели</span>
+          <span class="tag">базовый</span>
+        </div>
+        <p>Съёмка и тексты для Telegram и VK: посты, истории, рубрики.</p>
+      </div>
+    </div>
+
+    <h3 class="pricing-title">Цены</h3>
+    <p class="pricing-note">Разовая оплата за курс целиком, в рублях. Доступ к урокам — бессрочный.</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Курс</th>
+            <th>Сам</th>
+            <th>С разбором</th>
+            <th>Личный</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Телефон как камера</td>
+            <td>4 900 ₽</td>
+            <td>7 900 ₽</td>
+            <td>14 900 ₽</td>
+          </tr>
+          <tr>
+            <td>Первая камера</td>
+            <td>6 900 ₽</td>
+            <td>10 900 ₽</td>
+            <td>19 900 ₽</td>
+          </tr>
+          <tr>
+            <td>Обработка без перегруза</td>
+            <td>3 900 ₽</td>
+            <td>6 400 ₽</td>
+            <td>11 900 ₽</td>
+          </tr>
+          <tr>
+            <td>Контент для соцсетей</td>
+            <td>5 900 ₽</td>
+            <td>8 900 ₽</td>
+            <td>16 900 ₽</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tariff-note">
+      <div>
+        <b>Сам</b>
+        <span>Все уроки и задания, доступ к чату потока. Без проверки домашних заданий.</span>
+      </div>
+      <div>
+        <b>С разбором</b>
+        <span>Всё из «Сам» + проверка домашних заданий и обратная связь по вашим кадрам. Сертификат по итогам.</span>
+      </div>
+      <div>
+        <b>Личный</b>
+        <span>Всё из «С разбором» + три индивидуальные видео-консультации с преподавателем. Сертификат по итогам.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contacts" id="contacts">
+  <div class="wrap">
+    <h2 class="section-title">Контакты</h2>
+    <p class="section-sub">Старт потоков — раз в месяц, 1-го числа. Записаться можно заранее.</p>
+
+    <div class="contact-list">
+      <div class="contact-item">
+        <div class="label">Telegram-канал</div>
+        <div class="value"><a href="https://t.me/rakurs_school" target="_blank" rel="noopener">@rakurs_school</a></div>
+      </div>
+      <div class="contact-item">
+        <div class="label">ВКонтакте</div>
+        <div class="value"><a href="https://vk.com/rakurs_school" target="_blank" rel="noopener">vk.com/rakurs_school</a></div>
+      </div>
+      <div class="contact-item">
+        <div class="label">Почта</div>
+        <div class="value"><a href="mailto:hello@rakurs.example">hello@rakurs.example</a></div>
+      </div>
+    </div>
+
+    <div style="margin-top:40px;">
+      <a href="#courses" class="btn">Выбрать курс</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Школа «Ракурс» — учим снимать тем, что уже есть под рукой.
+  </div>
+</footer>
+
+</body>
+</html>

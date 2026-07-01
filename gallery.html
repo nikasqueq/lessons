@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Примеры фото — Ракурс</title>
+<script>
+  (function () {
+    var saved = localStorage.getItem('rakurs-theme');
+    var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  })();
+  function toggleTheme() {
+    var root = document.documentElement;
+    var isDark = root.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+      root.removeAttribute('data-theme');
+      localStorage.setItem('rakurs-theme', 'light');
+    } else {
+      root.setAttribute('data-theme', 'dark');
+      localStorage.setItem('rakurs-theme', 'dark');
+    }
+  }
+</script>
+<style>
+  :root {
+    --bg: #fdfaf6;
+    --ink: #2b241f;
+    --muted: #6f6459;
+    --accent: #e2572e;
+    --accent-dark: #c1401d;
+    --card: #ffffff;
+    --line: #ece3d8;
+    --finder: #1c1a18;
+    --header-bg: rgba(253, 250, 246, 0.9);
+    --chip-bg: #fbeadb;
+  }
+  html[data-theme="dark"] {
+    --bg: #1b1714;
+    --ink: #f4ece3;
+    --muted: #b7a99a;
+    --accent: #ff7a4d;
+    --accent-dark: #e05a34;
+    --card: #241f1a;
+    --line: #3a332c;
+    --finder: #1c1a18;
+    --header-bg: rgba(27, 23, 20, 0.85);
+    --chip-bg: rgba(226, 87, 46, 0.18);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.5;
+    transition: background 0.2s, color 0.2s;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--header-bg);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  header .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+  }
+  .logo { font-size: 22px; font-weight: 700; letter-spacing: 0.5px; }
+  .logo span { color: var(--accent); }
+  .header-right { display: flex; align-items: center; gap: 20px; }
+  nav { display: flex; align-items: center; gap: 28px; }
+  nav a { text-decoration: none; font-size: 15px; color: var(--muted); transition: color 0.2s; }
+  nav a:hover { color: var(--ink); }
+  .theme-toggle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    color: var(--ink);
+  }
+  .theme-toggle svg { width: 18px; height: 18px; }
+  html:not([data-theme="dark"]) .theme-toggle .icon-moon { display: none; }
+  html[data-theme="dark"] .theme-toggle .icon-sun { display: none; }
+
+  .intro { padding: 64px 0 24px; text-align: center; }
+  .intro .eyebrow {
+    display: inline-block;
+    font-size: 14px;
+    color: var(--accent-dark);
+    background: var(--chip-bg);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 22px;
+  }
+  .intro h1 { font-size: 36px; margin: 0 0 14px; }
+  .intro p { color: var(--muted); max-width: 560px; margin: 0 auto; font-size: 17px; }
+
+  /* Viewfinder gallery */
+  .gallery { padding: 48px 0 96px; }
+  .finder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 40px;
+  }
+  .finder {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--finder);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 18px 40px rgba(20, 15, 10, 0.18);
+  }
+  .finder .screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #000;
+  }
+  .finder .screen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  /* corner brackets */
+  .finder .corner {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border: 2px solid rgba(255,255,255,0.85);
+  }
+  .finder .corner.tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+  .finder .corner.tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+  .finder .corner.bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+  .finder .corner.br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+  /* center crosshair */
+  .finder .crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 34px;
+    height: 34px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .finder .crosshair::before,
+  .finder .crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(255,255,255,0.7);
+  }
+  .finder .crosshair::before { top: 50%; left: 0; width: 100%; height: 1px; transform: translateY(-50%); }
+  .finder .crosshair::after { left: 50%; top: 0; width: 1px; height: 100%; transform: translateX(-50%); }
+  /* rec dot + info row like a camera HUD */
+  .finder .hud {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .finder .hud .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e0503a;
+  }
+  .finder .caption {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.85);
+    background: rgba(0,0,0,0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .finder-label {
+    text-align: center;
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .gallery-hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    margin: -16px 0 40px;
+  }
+
+  /* Light & focus controls */
+  .controls {
+    display: flex;
+    gap: 22px;
+    margin-top: 16px;
+    padding: 14px 18px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .control {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .control .control-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.3px;
+  }
+  .control .control-head b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .control input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line);
+    outline: none;
+    cursor: pointer;
+  }
+  .control input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px var(--accent);
+    cursor: pointer;
+  }
+  .control input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px var(--accent);
+    cursor: pointer;
+  }
+  .control .reset {
+    align-self: flex-end;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--accent-dark);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .finder .screen img {
+    transition: filter 0.05s linear;
+  }
+
+  .cta { text-align: center; padding-bottom: 96px; }
+  .btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 16px 34px;
+    border-radius: 10px;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+
+  footer {
+    text-align: center;
+    padding: 32px 0;
+    color: var(--muted);
+    font-size: 13px;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 640px) {
+    nav { display: none; }
+    .intro h1 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo"><a href="index.html" style="text-decoration:none;color:inherit;">Ракурс<span>.</span></a></div>
+    <div class="header-right">
+      <nav>
+        <a href="index.html#courses">Курсы и цены</a>
+        <a href="gallery.html">Примеры фото</a>
+        <a href="index.html#contacts">Контакты</a>
+      </nav>
+      <button class="theme-toggle" onclick="toggleTheme()" aria-label="Переключить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="intro">
+  <div class="wrap">
+    <span class="eyebrow">Работы учеников</span>
+    <h1>Смотри в видоискатель</h1>
+    <p>Так видят кадр наши ученики уже на первых неделях курса — без дорогой техники, просто с тем, что под рукой.</p>
+  </div>
+</section>
+
+<section class="gallery">
+  <div class="wrap">
+    <p class="gallery-hint">Покрути «Свет» и «Фокус» под каждым кадром — можно навести резкость и подсветить кадр прямо в видоискателе.</p>
+
+    <div class="finder-grid">
+
+      <div class="photo-card">
+        <div class="finder">
+          <div class="screen">
+            <img src="pics/1054-536x354.jpg" alt="Пример фото ученика 1">
+            <div class="corner tl"></div>
+            <div class="corner tr"></div>
+            <div class="corner bl"></div>
+            <div class="corner br"></div>
+            <div class="crosshair"></div>
+            <div class="hud"><span class="dot"></span>REC</div>
+            <div class="caption">Телефон как камера</div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="control">
+            <div class="control-head"><span>Свет</span><b><span class="val">100</span>%</b></div>
+            <input type="range" class="light" min="40" max="160" value="100">
+          </div>
+          <div class="control">
+            <div class="control-head"><span>Фокус</span><b><span class="val">100</span>%</b></div>
+            <input type="range" class="focus" min="0" max="100" value="100">
+          </div>
+        </div>
+        <p class="finder-label">Свет и композиция — первые задания курса</p>
+      </div>
+
+      <div class="photo-card">
+        <div class="finder">
+          <div class="screen">
+            <img src="pics/482-536x354.jpg" alt="Пример фото ученика 2">
+            <div class="corner tl"></div>
+            <div class="corner tr"></div>
+            <div class="corner bl"></div>
+            <div class="corner br"></div>
+            <div class="crosshair"></div>
+            <div class="hud"><span class="dot"></span>REC</div>
+            <div class="caption">Первая камера</div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="control">
+            <div class="control-head"><span>Свет</span><b><span class="val">100</span>%</b></div>
+            <input type="range" class="light" min="40" max="160" value="100">
+          </div>
+          <div class="control">
+            <div class="control-head"><span>Фокус</span><b><span class="val">100</span>%</b></div>
+            <input type="range" class="focus" min="0" max="100" value="100">
+          </div>
+        </div>
+        <p class="finder-label">Работа с выдержкой и диафрагмой</p>
+      </div>
+
+      <div class="photo-card">
+        <div class="finder">
+          <div class="screen">
+            <img src="pics/537-536x354.jpg" alt="Пример фото ученика 3">
+            <div class="corner tl"></div>
+            <div class="corner tr"></div>
+            <div class="corner bl"></div>
+            <div class="corner br"></div>
+            <div class="crosshair"></div>
+            <div class="hud"><span class="dot"></span>REC</div>
+            <div class="caption">Обработка без перегруза</div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="control">
+            <div class="control-head"><span>Свет</span><b><span class="val">100</span>%</b></div>
+            <input type="range" class="light" min="40" max="160" value="100">
+          </div>
+          <div class="control">
+            <div class="control-head"><span>Фокус</span><b><span class="val">100</span>%</b></div>
+            <input type="range" class="focus" min="0" max="100" value="100">
+          </div>
+        </div>
+        <p class="finder-label">Лёгкая обработка в Lightroom Mobile</p>
+      </div>
+
+      <div class="photo-card">
+        <div class="finder">
+          <div class="screen">
+            <img src="pics/655-536x354.jpg" alt="Пример фото ученика 4">
+            <div class="corner tl"></div>
+            <div class="corner tr"></div>
+            <div class="corner bl"></div>
+            <div class="corner br"></div>
+            <div class="crosshair"></div>
+            <div class="hud"><span class="dot"></span>REC</div>
+            <div class="caption">Контент для соцсетей</div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="control">
+            <div class="control-head"><span>Свет</span><b><span class="val">100</span>%</b></div>
+            <input type="range" class="light" min="40" max="160" value="100">
+          </div>
+          <div class="control">
+            <div class="control-head"><span>Фокус</span><b><span class="val">100</span>%</b></div>
+            <input type="range" class="focus" min="0" max="100" value="100">
+          </div>
+        </div>
+        <p class="finder-label">Кадр, готовый для Telegram и VK</p>
+      </div>
+
+      <div class="photo-card">
+        <div class="finder">
+          <div class="screen">
+            <img src="pics/483-536x354.jpg" alt="Пример фото ученика 5">
+            <div class="corner tl"></div>
+            <div class="corner tr"></div>
+            <div class="corner bl"></div>
+            <div class="corner br"></div>
+            <div class="crosshair"></div>
+            <div class="hud"><span class="dot"></span>REC</div>
+            <div class="caption">Телефон как камера</div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="control">
+            <div class="control-head"><span>Свет</span><b><span class="val">100</span>%</b></div>
+            <input type="range" class="light" min="40" max="160" value="100">
+          </div>
+          <div class="control">
+            <div class="control-head"><span>Фокус</span><b><span class="val">100</span>%</b></div>
+            <input type="range" class="focus" min="0" max="100" value="100">
+          </div>
+        </div>
+        <p class="finder-label">Композиция без лишнего в кадре</p>
+      </div>
+
+      <div class="photo-card">
+        <div class="finder">
+          <div class="screen">
+            <img src="pics/869-536x354.jpg" alt="Пример фото ученика 6">
+            <div class="corner tl"></div>
+            <div class="corner tr"></div>
+            <div class="corner bl"></div>
+            <div class="corner br"></div>
+            <div class="crosshair"></div>
+            <div class="hud"><span class="dot"></span>REC</div>
+            <div class="caption">Первая камера</div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="control">
+            <div class="control-head"><span>Свет</span><b><span class="val">100</span>%</b></div>
+            <input type="range" class="light" min="40" max="160" value="100">
+          </div>
+          <div class="control">
+            <div class="control-head"><span>Фокус</span><b><span class="val">100</span>%</b></div>
+            <input type="range" class="focus" min="0" max="100" value="100">
+          </div>
+        </div>
+        <p class="finder-label">Ровный горизонт и мягкий свет</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="cta">
+  <a href="index.html#courses" class="btn">Выбрать курс</a>
+</div>
+
+<footer>
+  <div class="wrap">
+    Школа «Ракурс» — учим снимать тем, что уже есть под рукой.
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.photo-card').forEach(function (card) {
+    var img = card.querySelector('.screen img');
+    var lightInput = card.querySelector('.light');
+    var focusInput = card.querySelector('.focus');
+    var lightVal = lightInput.parentElement.querySelector('.val');
+    var focusVal = focusInput.parentElement.querySelector('.val');
+
+    function apply() {
+      var brightness = lightInput.value / 100;
+      var focus = focusInput.value / 100;
+      var blur = (1 - focus) * 8;
+      img.style.filter = 'brightness(' + brightness + ') blur(' + blur.toFixed(1) + 'px)';
+      lightVal.textContent = lightInput.value;
+      focusVal.textContent = focusInput.value;
+    }
+
+    lightInput.addEventListener('input', apply);
+    focusInput.addEventListener('input', apply);
+    apply();
+  });
+</script>
+
+</body>
+</html>
